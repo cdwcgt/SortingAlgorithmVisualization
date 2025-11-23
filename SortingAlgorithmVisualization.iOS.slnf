@@ -1,0 +1,10 @@
+{
+  "solution": {
+    "path": "SortingAlgorithmVisualization.sln",
+    "projects": [
+      "SortingAlgorithmVisualization.Game\\SortingAlgorithmVisualization.Game.csproj",
+      "SortingAlgorithmVisualization.Resources\\SortingAlgorithmVisualization.Resources.csproj",
+      "SortingAlgorithmVisualization.iOS\\SortingAlgorithmVisualization.iOS.csproj"
+    ]
+  }
+}
