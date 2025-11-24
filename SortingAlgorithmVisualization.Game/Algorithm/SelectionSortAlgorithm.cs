@@ -1,35 +1,35 @@
+using System;
 using System.Threading.Tasks;
 
 namespace SortingAlgorithmVisualization.Game.Algorithm;
 
 public class SelectionSortAlgorithm : ISortAlgorithm
 {
-    public SortingAlgorithmTriangle Triangle { get; init; }
-
-    public SelectionSortAlgorithm(SortingAlgorithmTriangle triangle)
-    {
-        Triangle = triangle;
-    }
+    public required int Length { get; init; }
+    public required Func<int, int, Task<bool>> Swap { get; init; }
+    public required Func<int, Task<int>> Read { get; init; }
 
     public async Task Run()
     {
-        var data = Triangle.Data;
-        int n = data.Count;
+        int n = Length;
 
         for (int i = 0; i < n - 1; i++)
         {
             int minIndex = i;
+            int minValue = await Read(minIndex);
 
             for (int j = i + 1; j < n; j++)
             {
-                if (data[j].Value < data[minIndex].Value)
+                int currentValue = await Read(j);
+                if (currentValue < minValue)
+                {
                     minIndex = j;
+                    minValue = currentValue;
+                }
             }
 
             if (minIndex != i)
                 await Swap(i, minIndex);
         }
     }
-
-    public Task<bool> Swap(int i, int j) => Triangle.Swap(i, j);
 }

@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 
 namespace SortingAlgorithmVisualization.Game.Algorithm;
@@ -6,17 +7,13 @@ public class CombSortAlgorithm : ISortAlgorithm
 {
     private const double shrinkFactor = 1.3;
 
-    public SortingAlgorithmTriangle Triangle { get; init; }
-
-    public CombSortAlgorithm(SortingAlgorithmTriangle triangle)
-    {
-        Triangle = triangle;
-    }
+    public required int Length { get; init; }
+    public required Func<int, int, Task<bool>> Swap { get; init; }
+    public required Func<int, Task<int>> Read { get; init; }
 
     public async Task Run()
     {
-        var data = Triangle.Data;
-        int gap = data.Count;
+        int gap = Length;
         bool swapped = true;
 
         while (gap > 1 || swapped)
@@ -27,10 +24,13 @@ public class CombSortAlgorithm : ISortAlgorithm
 
             swapped = false;
 
-            for (int i = 0; i + gap < data.Count; i++)
+            for (int i = 0; i + gap < Length; i++)
             {
                 int j = i + gap;
-                if (data[i].Value > data[j].Value)
+                int leftValue = await Read(i);
+                int rightValue = await Read(j);
+
+                if (leftValue > rightValue)
                 {
                     await Swap(i, j);
                     swapped = true;
@@ -38,6 +38,4 @@ public class CombSortAlgorithm : ISortAlgorithm
             }
         }
     }
-
-    public Task<bool> Swap(int i, int j) => Triangle.Swap(i, j);
 }

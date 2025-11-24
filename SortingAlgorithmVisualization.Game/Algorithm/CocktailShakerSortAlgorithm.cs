@@ -1,22 +1,22 @@
+using System;
 using System.Threading.Tasks;
 
 namespace SortingAlgorithmVisualization.Game.Algorithm;
 
 public class CocktailShakerSortAlgorithm : ISortAlgorithm
 {
-    public SortingAlgorithmTriangle Triangle { get; init; }
-
-    public CocktailShakerSortAlgorithm(SortingAlgorithmTriangle triangle)
-    {
-        Triangle = triangle;
-    }
+    public required int Length { get; init; }
+    public required Func<int, int, Task<bool>> Swap { get; init; }
+    public required Func<int, Task<int>> Read { get; init; }
 
     public async Task Run()
     {
-        var data = Triangle.Data;
+        if (Length <= 1)
+            return;
+
         bool swapped = true;
         int start = 0;
-        int end = data.Count - 1;
+        int end = Length - 1;
 
         while (swapped)
         {
@@ -24,7 +24,10 @@ public class CocktailShakerSortAlgorithm : ISortAlgorithm
 
             for (int i = start; i < end; i++)
             {
-                if (data[i].Value > data[i + 1].Value)
+                int leftValue = await Read(i);
+                int rightValue = await Read(i + 1);
+
+                if (leftValue > rightValue)
                 {
                     await Swap(i, i + 1);
                     swapped = true;
@@ -39,7 +42,10 @@ public class CocktailShakerSortAlgorithm : ISortAlgorithm
 
             for (int i = end; i > start; i--)
             {
-                if (data[i - 1].Value > data[i].Value)
+                int leftValue = await Read(i - 1);
+                int rightValue = await Read(i);
+
+                if (leftValue > rightValue)
                 {
                     await Swap(i - 1, i);
                     swapped = true;
@@ -49,6 +55,4 @@ public class CocktailShakerSortAlgorithm : ISortAlgorithm
             start++;
         }
     }
-
-    public Task<bool> Swap(int i, int j) => Triangle.Swap(i, j);
 }

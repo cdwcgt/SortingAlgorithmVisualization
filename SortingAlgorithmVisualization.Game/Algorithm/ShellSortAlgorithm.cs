@@ -1,34 +1,35 @@
+using System;
 using System.Threading.Tasks;
 
 namespace SortingAlgorithmVisualization.Game.Algorithm;
 
 public class ShellSortAlgorithm : ISortAlgorithm
 {
-    public SortingAlgorithmTriangle Triangle { get; init; }
-
-    public ShellSortAlgorithm(SortingAlgorithmTriangle triangle)
-    {
-        Triangle = triangle;
-    }
+    public required int Length { get; init; }
+    public required Func<int, int, Task<bool>> Swap { get; init; }
+    public required Func<int, Task<int>> Read { get; init; }
 
     public async Task Run()
     {
-        var data = Triangle.Data;
-        int n = data.Count;
+        int n = Length;
 
         for (int gap = n / 2; gap > 0; gap /= 2)
         {
             for (int i = gap; i < n; i++)
             {
                 int j = i;
-                while (j >= gap && data[j - gap].Value > data[j].Value)
+                while (j >= gap)
                 {
+                    int leftValue = await Read(j - gap);
+                    int rightValue = await Read(j);
+
+                    if (leftValue <= rightValue)
+                        break;
+
                     await Swap(j, j - gap);
                     j -= gap;
                 }
             }
         }
     }
-
-    public Task<bool> Swap(int i, int j) => Triangle.Swap(i, j);
 }

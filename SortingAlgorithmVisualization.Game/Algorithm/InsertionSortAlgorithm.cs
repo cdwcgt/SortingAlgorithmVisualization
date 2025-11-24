@@ -1,33 +1,32 @@
+using System;
 using System.Threading.Tasks;
 
 namespace SortingAlgorithmVisualization.Game.Algorithm;
 
 public class InsertionSortAlgorithm : ISortAlgorithm
 {
-    public SortingAlgorithmTriangle Triangle { get; init; }
-
-    public InsertionSortAlgorithm(SortingAlgorithmTriangle triangle)
-    {
-        Triangle = triangle;
-    }
+    public required int Length { get; init; }
+    public required Func<int, int, Task<bool>> Swap { get; init; }
+    public required Func<int, Task<int>> Read { get; init; }
 
     public async Task Run()
     {
-        var data = Triangle.Data;
-        int n = data.Count;
+        int n = Length;
 
         for (int i = 1; i < n; i++)
         {
             int j = i;
-
-            // 向左移动到正确位置，通过不断 Swap(j, j-1)
-            while (j > 0 && data[j - 1].Value > data[j].Value)
+            while (j > 0)
             {
+                int leftValue = await Read(j - 1);
+                int rightValue = await Read(j);
+
+                if (leftValue <= rightValue)
+                    break;
+
                 await Swap(j, j - 1);
                 j--;
             }
         }
     }
-
-    public Task<bool> Swap(int i, int j) => Triangle.Swap(i, j);
 }

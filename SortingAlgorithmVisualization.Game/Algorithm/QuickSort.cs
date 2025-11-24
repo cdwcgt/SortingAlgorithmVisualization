@@ -1,20 +1,20 @@
+using System;
 using System.Threading.Tasks;
 
 namespace SortingAlgorithmVisualization.Game.Algorithm;
 
 public class QuickSortAlgorithm : ISortAlgorithm
 {
-    public SortingAlgorithmTriangle Triangle { get; init; }
-
-    public QuickSortAlgorithm(SortingAlgorithmTriangle triangle)
-    {
-        Triangle = triangle;
-    }
+    public required int Length { get; init; }
+    public required Func<int, int, Task<bool>> Swap { get; init; }
+    public required Func<int, Task<int>> Read { get; init; }
 
     public async Task Run()
     {
-        var data = Triangle.Data;
-        await QuickSort(0, data.Count - 1);
+        if (Length <= 1)
+            return;
+
+        await QuickSort(0, Length - 1);
     }
 
     private async Task QuickSort(int left, int right)
@@ -30,13 +30,13 @@ public class QuickSortAlgorithm : ISortAlgorithm
 
     private async Task<int> Partition(int left, int right)
     {
-        var data = Triangle.Data;
-        int pivotValue = data[right].Value;  // 使用右边作为 pivot
+        int pivotValue = await Read(right);  // 使用右边作为 pivot
         int i = left;
 
         for (int j = left; j < right; j++)
         {
-            if (data[j].Value <= pivotValue)
+            int currentValue = await Read(j);
+            if (currentValue <= pivotValue)
             {
                 await Swap(i, j);
                 i++;
@@ -46,6 +46,4 @@ public class QuickSortAlgorithm : ISortAlgorithm
         await Swap(i, right);
         return i;
     }
-
-    public Task<bool> Swap(int i, int j) => Triangle.Swap(i, j);
 }

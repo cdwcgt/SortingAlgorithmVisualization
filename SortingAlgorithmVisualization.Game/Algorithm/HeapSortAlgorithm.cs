@@ -1,20 +1,19 @@
+using System;
 using System.Threading.Tasks;
 
 namespace SortingAlgorithmVisualization.Game.Algorithm;
 
 public class HeapSortAlgorithm : ISortAlgorithm
 {
-    public SortingAlgorithmTriangle Triangle { get; init; }
-
-    public HeapSortAlgorithm(SortingAlgorithmTriangle triangle)
-    {
-        Triangle = triangle;
-    }
+    public required int Length { get; init; }
+    public required Func<int, int, Task<bool>> Swap { get; init; }
+    public required Func<int, Task<int>> Read { get; init; }
 
     public async Task Run()
     {
-        var data = Triangle.Data;
-        int n = data.Count;
+        int n = Length;
+        if (n <= 1)
+            return;
 
         // 建堆
         for (int i = n / 2 - 1; i >= 0; i--)
@@ -30,17 +29,30 @@ public class HeapSortAlgorithm : ISortAlgorithm
 
     private async Task Heapify(int size, int root)
     {
-        var data = Triangle.Data;
-
         int largest = root;
         int left = root * 2 + 1;
         int right = root * 2 + 2;
+        int largestValue = await Read(largest);
 
-        if (left < size && data[left].Value > data[largest].Value)
-            largest = left;
+        if (left < size)
+        {
+            int leftValue = await Read(left);
+            if (leftValue > largestValue)
+            {
+                largest = left;
+                largestValue = leftValue;
+            }
+        }
 
-        if (right < size && data[right].Value > data[largest].Value)
-            largest = right;
+        if (right < size)
+        {
+            int rightValue = await Read(right);
+            if (rightValue > largestValue)
+            {
+                largest = right;
+                largestValue = rightValue;
+            }
+        }
 
         if (largest != root)
         {
@@ -48,6 +60,4 @@ public class HeapSortAlgorithm : ISortAlgorithm
             await Heapify(size, largest);
         }
     }
-
-    public Task<bool> Swap(int i, int j) => Triangle.Swap(i, j);
 }
