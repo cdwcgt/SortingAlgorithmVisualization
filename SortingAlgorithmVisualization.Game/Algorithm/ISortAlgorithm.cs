@@ -1,10 +1,12 @@
+using System;
 using System.Threading.Tasks;
 
 namespace SortingAlgorithmVisualization.Game.Algorithm;
 
 public interface ISortAlgorithm
 {
-    SortingAlgorithmTriangle Triangle { init; }
+    int Length { get; init; }
     Task Run();
-    Task<bool> Swap(int index1, int index2);
+    Func<int, int, Task<bool>> Swap { get; init; }
+    Func<int, Task<int>> Read { get; init; }
 }

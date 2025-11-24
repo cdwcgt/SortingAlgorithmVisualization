@@ -3,6 +3,7 @@ using System.Collections.Specialized;
 using osu.Framework.Allocation;
 using osu.Framework.Extensions.Color4Extensions;
 using osu.Framework.Graphics;
+using osu.Framework.Graphics.Colour;
 using osu.Framework.Graphics.Shapes;
 
 namespace SortingAlgorithmVisualization.Game;
@@ -38,9 +39,17 @@ public partial class ValueBox : Box
             if (arg.Action == NotifyCollectionChangedAction.Replace)
                 return;
 
-            float progress = Math.Min((float)Value / Math.Max(valueManager.Data.Count, 1), 1);
+            float progress = GetProgress();
             Height = progress;
             Colour = Color4Extensions.FromHSV(200, 1 - progress, 1);
         }, true);
+    }
+
+    public float GetProgress() => Math.Min((float)Value / Math.Max(valueManager.Data.Count, 1), 1);
+
+    public ColourInfo GetColor()
+    {
+        float progress = GetProgress();
+        return Color4Extensions.FromHSV(200, 1 - progress, 1);
     }
 }

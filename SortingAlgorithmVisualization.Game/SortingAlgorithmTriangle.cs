@@ -9,25 +9,44 @@ using osu.Framework.Graphics.Containers;
 using osu.Framework.Graphics.Sprites;
 using osu.Framework.Utils;
 using SortingAlgorithmVisualization.Game.Algorithm;
+using Color4 = osuTK.Graphics.Color4;
 
 namespace SortingAlgorithmVisualization.Game;
 
 [Cached]
 public partial class SortingAlgorithmTriangle : CompositeDrawable
 {
-    private Container triangleContainer;
-    private SpriteText swapCountText;
+    private readonly Container triangleContainer;
+    private readonly SpriteText swapCountText;
+    private readonly SpriteText readCountText;
     private int swapCount;
+    private int readCount;
 
     public SortingAlgorithmTriangle()
     {
         Padding = new MarginPadding(30);
 
-        AddInternal(swapCountText = new SpriteText
+        AddInternal(new FillFlowContainer
         {
             Anchor = Anchor.TopLeft,
             Origin = Anchor.TopLeft,
-            Font = FontUsage.Default.With(size: 20),
+            AutoSizeAxes = Axes.Both,
+            Direction = FillDirection.Vertical,
+            Children = new Drawable[]
+            {
+                readCountText = new SpriteText
+                {
+                    Anchor = Anchor.TopLeft,
+                    Origin = Anchor.TopLeft,
+                    Font = FontUsage.Default.With(size: 20),
+                },
+                swapCountText = new SpriteText
+                {
+                    Anchor = Anchor.TopLeft,
+                    Origin = Anchor.TopLeft,
+                    Font = FontUsage.Default.With(size: 20),
+                }
+            }
         });
         AddInternal(triangleContainer = new Container
         {
@@ -44,7 +63,12 @@ public partial class SortingAlgorithmTriangle : CompositeDrawable
 
         Scheduler.AddDelayed(() =>
         {
-            var algorithm = new SelectionSortAlgorithm(this);
+            var algorithm = new BubbleSortAlgorithm
+            {
+                Read = Read,
+                Swap = Swap,
+                Length = Data.Count
+            };
             Task.Run(() => algorithm.Run());
         }, 5_000);
     }
@@ -54,6 +78,7 @@ public partial class SortingAlgorithmTriangle : CompositeDrawable
         base.Update();
 
         swapCountText.Text = $"Swap count: {swapCount}";
+        readCountText.Text = $"Read count: {readCount}";
     }
 
     private void setData(int count)
@@ -100,5 +125,17 @@ public partial class SortingAlgorithmTriangle : CompositeDrawable
         await Task.Delay(1000 / 240);
 
         return true;
+    }
+
+    public async Task<int> Read(int index)
+    {
+        var value = Data[index];
+        Scheduler.Add(() => value.FadeColour(Color4.Red).FadeColour(value.GetColor(), 500));
+
+        Interlocked.Increment(ref readCount);
+
+        await Task.Delay(1000 / 240);
+
+        return value.Value;
     }
 }
