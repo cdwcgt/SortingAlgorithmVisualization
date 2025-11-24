@@ -117,8 +117,10 @@ public partial class SortingAlgorithmTriangle : CompositeDrawable
         }
 
         (Data[index1], Data[index2]) = (Data[index2], Data[index1]);
-        (Data[index1].X, Data[index2].X) = (Data[index2].X, Data[index1].X);
-        //Scheduler.AddOnce(updateLayout);
+        Scheduler.Add(() => Data[index1].FadeColour(Color4.Yellow).FadeColour(Data[index1].GetColor(), 500));
+        Scheduler.Add(() => Data[index2].FadeColour(Color4.Yellow).FadeColour(Data[index2].GetColor(), 500));
+        //(Data[index1].X, Data[index2].X) = (Data[index2].X, Data[index1].X);
+        Scheduler.AddOnce(updateLayout);
 
         Interlocked.Increment(ref swapCount);
 
